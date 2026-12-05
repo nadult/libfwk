@@ -26,13 +26,11 @@ template <typename T> class Dynamic {
 	explicit Dynamic(T *ptr) : m_ptr(ptr) {}
 	Dynamic(Dynamic &&x) : m_ptr(x.release()) {}
 
-	template <class U>
-		requires(is_convertible<U *, T *>)
+	template <class U> requires(is_convertible<U *, T *>)
 	Dynamic(Dynamic<U> &&rhs) : m_ptr(rhs.release()) {}
 
 	// At least one argument is required (otherwise default Dynamic constructor will be selected)
-	template <class... Args>
-		requires(is_constructible<T, Args...>)
+	template <class... Args> requires(is_constructible<T, Args...>)
 	Dynamic(Args &&...args) : m_ptr(new T{std::forward<Args>(args)...}) {}
 
 	Dynamic &operator=(Dynamic &&rhs) {
@@ -43,9 +41,7 @@ template <typename T> class Dynamic {
 	Dynamic(const Dynamic &rhs) : m_ptr(rhs.clone()) {}
 	~Dynamic() { reset(); }
 
-	template <class U>
-		requires(is_convertible<U *, T *>)
-	Dynamic &operator=(Dynamic<U> &&rhs) {
+	template <class U> requires(is_convertible<U *, T *>) Dynamic &operator=(Dynamic<U> &&rhs) {
 		reset(rhs.release());
 		return *this;
 	}
@@ -70,13 +66,10 @@ template <typename T> class Dynamic {
 		}
 	}
 
-	template <class... Args>
-		requires is_constructible<T, Args...>
-	void emplace(Args &&...args) {
+	template <class... Args> requires is_constructible<T, Args...> void emplace(Args &&...args) {
 		reset(new T{std::forward<Args>(args)...});
 	}
-	template <class T1, class... Args>
-		requires is_constructible<T1, Args...>
+	template <class T1, class... Args> requires is_constructible<T1, Args...>
 	void emplace(Args &&...args) {
 		reset(new T1(std::forward<Args>(args)...));
 	}

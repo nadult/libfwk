@@ -89,8 +89,7 @@ namespace detail {
 template <class T> constexpr bool is_pixel = detail::IsPixelType<T>::value;
 template <class T> concept c_pixel = is_pixel<T>;
 
-template <class T>
-	requires c_pixel<RemoveConst<T>>
+template <class T> requires c_pixel<RemoveConst<T>>
 struct PixelInfo<const T> : public PixelInfo<T> {};
 
 template <c_pixel T> class ImageIter {

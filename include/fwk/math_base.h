@@ -472,9 +472,7 @@ template <c_integral T> constexpr T nextPow2(T val) {
 	return out;
 }
 
-template <class T>
-	requires(is_fundamental<T>)
-bool isNan(T value) {
+template <class T> requires(is_fundamental<T>) bool isNan(T value) {
 	if constexpr(is_fpt<T>)
 		return std::isnan(value);
 	return false;
@@ -493,9 +491,7 @@ template <c_range T> bool isNan(const T &range) {
 	return anyOf(range, [](auto s) { return isNan(s); });
 }
 
-template <class T>
-	requires(is_fundamental<T>)
-bool isFinite(T value) {
+template <class T> requires(is_fundamental<T>) bool isFinite(T value) {
 	if constexpr(is_fpt<T>)
 		return std::isfinite(value);
 	return true;
@@ -687,39 +683,27 @@ template <c_vec<4> TVec, class TFunc> auto transform(const TVec &vec, const TFun
 	return TOut{func(vec[0]), func(vec[1]), func(vec[2]), func(vec[3])};
 }
 
-template <c_vec<2> T>
-	requires(!is_rational<T>)
-T vmin(const T &lhs, const T &rhs) {
+template <c_vec<2> T> requires(!is_rational<T>) T vmin(const T &lhs, const T &rhs) {
 	return T(min(lhs[0], rhs[0]), min(lhs[1], rhs[1]));
 }
 
-template <c_vec<3> T>
-	requires(!is_rational<T>)
-T vmin(const T &lhs, const T &rhs) {
+template <c_vec<3> T> requires(!is_rational<T>) T vmin(const T &lhs, const T &rhs) {
 	return T(min(lhs[0], rhs[0]), min(lhs[1], rhs[1]), min(lhs[2], rhs[2]));
 }
 
-template <c_vec<4> T>
-	requires(!is_rational<T>)
-T vmin(const T &lhs, const T &rhs) {
+template <c_vec<4> T> requires(!is_rational<T>) T vmin(const T &lhs, const T &rhs) {
 	return T(min(lhs[0], rhs[0]), min(lhs[1], rhs[1]), min(lhs[2], rhs[2]), min(lhs[3], rhs[3]));
 }
 
-template <c_vec<2> T>
-	requires(!is_rational<T>)
-T vmax(const T &lhs, const T &rhs) {
+template <c_vec<2> T> requires(!is_rational<T>) T vmax(const T &lhs, const T &rhs) {
 	return T(max(lhs[0], rhs[0]), max(lhs[1], rhs[1]));
 }
 
-template <c_vec<3> T>
-	requires(!is_rational<T>)
-T vmax(const T &lhs, const T &rhs) {
+template <c_vec<3> T> requires(!is_rational<T>) T vmax(const T &lhs, const T &rhs) {
 	return T(max(lhs[0], rhs[0]), max(lhs[1], rhs[1]), max(lhs[2], rhs[2]));
 }
 
-template <c_vec<4> T>
-	requires(!is_rational<T>)
-T vmax(const T &lhs, const T &rhs) {
+template <c_vec<4> T> requires(!is_rational<T>) T vmax(const T &lhs, const T &rhs) {
 	return T(max(lhs[0], rhs[0]), max(lhs[1], rhs[1]), max(lhs[2], rhs[2]), max(lhs[3], rhs[3]));
 }
 
@@ -789,9 +773,7 @@ template <c_vec<2> T> auto asXZY(const T &xz, typename T::Scalar y) {
 
 template <c_vec<3> T> T asXZY(const T &v) { return {v[0], v[2], v[1]}; }
 
-template <c_vec T>
-	requires(!is_rational<T>)
-auto cross(const T &a, const T &b) {
+template <c_vec T> requires(!is_rational<T>) auto cross(const T &a, const T &b) {
 	static_assert(dim<T> >= 2 && dim<T> <= 3);
 	if constexpr(dim<T> == 3)
 		return T{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
@@ -799,9 +781,7 @@ auto cross(const T &a, const T &b) {
 		return a[0] * b[1] - a[1] * b[0];
 }
 
-template <c_vec<2> T>
-	requires(!is_rational<T>)
-T perpendicular(const T &v) {
+template <c_vec<2> T> requires(!is_rational<T>) T perpendicular(const T &v) {
 	return T(-v[1], v[0]);
 }
 

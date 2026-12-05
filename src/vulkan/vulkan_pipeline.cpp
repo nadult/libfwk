@@ -196,7 +196,7 @@ void VDescriptorSet::set(int index, PVAccelStruct as) {
 VulkanPipelineLayout::VulkanPipelineLayout(VkPipelineLayout handle, VObjectId id,
 										   vector<VDSLId> dsls, const VPushConstantRanges &pcrs)
 	: VulkanObjectBase(handle, id), m_dsls(std::move(dsls)), m_pcrs(pcrs) {}
-VulkanPipelineLayout ::~VulkanPipelineLayout() {
+VulkanPipelineLayout::~VulkanPipelineLayout() {
 	// TODO: do we really need deferred?
 	deferredRelease(vkDestroyPipelineLayout, m_handle);
 }

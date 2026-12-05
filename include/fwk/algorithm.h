@@ -70,25 +70,22 @@ template <class TR, class T = RangeBase<TR>> constexpr int minIndex(const TR &ra
 // ---  Testing functions  -------------------------------------------------------------------
 
 template <c_range TRange, class Functor, class T = RangeBase<TRange>>
-	requires(is_convertible<ApplyResult<Functor, T>, bool>)
+requires(is_convertible<ApplyResult<Functor, T>, bool>)
 bool anyOf(const TRange &range, const Functor &functor) {
 	return std::any_of(begin(range), end(range), functor);
 }
 
-template <c_range TRange, class R, class T = RangeBase<TRange>>
-	requires(equality_comparable<T, R>)
+template <c_range TRange, class R, class T = RangeBase<TRange>> requires(equality_comparable<T, R>)
 bool anyOf(const TRange &range, const R &ref) {
 	return std::any_of(begin(range), end(range), [&](const T &val) { return val == ref; });
 }
 
-template <c_range TRange, class T = RangeBase<TRange>>
-	requires(is_convertible<T, bool>)
+template <c_range TRange, class T = RangeBase<TRange>> requires(is_convertible<T, bool>)
 bool anyOf(const TRange &range) {
 	return std::any_of(begin(range), end(range), [&](const T &val) { return (bool)val; });
 }
 
-template <c_span TSpan, class R, class T = SpanBase<TSpan>>
-	requires(equality_comparable<T, R>)
+template <c_span TSpan, class R, class T = SpanBase<TSpan>> requires(equality_comparable<T, R>)
 int indexOf(const TSpan &span, const R &ref) {
 	for(int i = 0, span_size = fwk::size(span); i < span_size; i++)
 		if(span[i] == ref)
@@ -97,19 +94,17 @@ int indexOf(const TSpan &span, const R &ref) {
 }
 
 template <c_range TRange, class Functor, class T = RangeBase<TRange>>
-	requires(is_convertible<ApplyResult<Functor, T>, bool>)
+requires(is_convertible<ApplyResult<Functor, T>, bool>)
 bool allOf(const TRange &range, const Functor &functor) {
 	return std::all_of(begin(range), end(range), functor);
 }
 
-template <c_range TRange, class R, class T = RangeBase<TRange>>
-	requires(equality_comparable<T, R>)
+template <c_range TRange, class R, class T = RangeBase<TRange>> requires(equality_comparable<T, R>)
 bool allOf(const TRange &range, const R &ref) {
 	return std::all_of(begin(range), end(range), [&](const T &val) { return val == ref; });
 }
 
-template <class T, c_range R>
-	requires(equality_comparable<T, RangeBase<R>>)
+template <class T, c_range R> requires(equality_comparable<T, RangeBase<R>>)
 bool isOneOf(const T &value, const R &range) {
 	return anyOf(range, value);
 }
@@ -152,8 +147,7 @@ vector<T> sortedUnique(const TSpan &span) {
 	return vec;
 }
 
-template <class TSpan, class T = SpanBase<TSpan>>
-	requires(!is_const<T>)
+template <class TSpan, class T = SpanBase<TSpan>> requires(!is_const<T>)
 void makeSorted(TSpan &span) {
 	std::sort(begin(span), end(span));
 }
@@ -206,8 +200,7 @@ template <c_range TRange, c_span TSpan> void copy(TSpan &dst, const TRange &src)
 	copy(span(dst), src);
 }
 
-template <class T, class TRange, class T1 = RemoveConst<RangeBase<TRange>>>
-	requires(is_same<T, T1>)
+template <class T, class TRange, class T1 = RemoveConst<RangeBase<TRange>>> requires(is_same<T, T1>)
 void copy(T *dst, const TRange &src) {
 	if(size(src) > 0) {
 		PASSERT(dst);
@@ -215,8 +208,7 @@ void copy(T *dst, const TRange &src) {
 	}
 }
 
-template <class T, class T1>
-	requires(is_convertible<T1, T>)
+template <class T, class T1> requires(is_convertible<T1, T>)
 void fill(Span<T> span, const T1 &value) {
 	std::fill(begin(span), end(span), value);
 }

@@ -37,9 +37,7 @@ template <c_vec<2> T, c_integral_vec<2> IT> class RegularGrid {
 
 	// TODO: world -> real
 	T toWorld(T grid_pos) const { return grid_pos * m_cell_size + m_offset; }
-	template <class U = T>
-		requires(!is_same<U, IT>)
-	T toWorld(IT cell_pos) const {
+	template <class U = T> requires(!is_same<U, IT>) T toWorld(IT cell_pos) const {
 		return toWorld(T(cell_pos));
 	}
 
@@ -49,9 +47,7 @@ template <c_vec<2> T, c_integral_vec<2> IT> class RegularGrid {
 	Rect toWorld(Rect grid_rect) const {
 		return {toWorld(grid_rect.min()), toWorld(grid_rect.max())};
 	}
-	template <class U = T>
-		requires(!is_same<U, IT>)
-	Rect toWorld(IRect cell_rect) const {
+	template <class U = T> requires(!is_same<U, IT>) Rect toWorld(IRect cell_rect) const {
 		return {toWorld(cell_rect.min()), toWorld(cell_rect.max())};
 	}
 

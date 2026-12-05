@@ -16,8 +16,7 @@ qint gcd(qint, qint);
 // Returns pairs: (prime, power)
 template <class T> vector<Pair<T, int>> extractPrimes(T);
 
-template <c_range TRange, class T = RemoveConst<RangeBase<TRange>>>
-	requires(c_integral<T>)
+template <c_range TRange, class T = RemoveConst<RangeBase<TRange>>> requires(c_integral<T>)
 T gcd(const TRange &range) {
 	if(empty(range))
 		return 0;

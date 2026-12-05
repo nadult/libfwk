@@ -172,15 +172,12 @@ class TextFormatter {
 
 	void stdFormat(const char *format, ...) ATTRIB_PRINTF(2, 3);
 
-	template <class T>
-		requires(is_right_formattible<T>)
-	TextFormatter &operator<<(const T &rhs) {
+	template <class T> requires(is_right_formattible<T>) TextFormatter &operator<<(const T &rhs) {
 		rhs >> *this;
 		return *this;
 	}
 
-	template <c_span TSpan, class T = SpanBase<TSpan>>
-		requires(is_formattible<T>)
+	template <c_span TSpan, class T = SpanBase<TSpan>> requires(is_formattible<T>)
 	TextFormatter &operator<<(const TSpan &span) {
 		detail::TFFunc func = [](TextFormatter &fmt, unsigned long long ptr) {
 			const T &ref = *(const T *)ptr;
@@ -192,7 +189,7 @@ class TextFormatter {
 	}
 
 	template <c_range TRange, class T = RangeBase<TRange>>
-		requires(is_formattible<T> && !is_span<TRange> && !is_right_formattible<TRange>)
+	requires(is_formattible<T> && !is_span<TRange> && !is_right_formattible<TRange>)
 	TextFormatter &operator<<(const TRange &range) {
 		const char *separator = isStructured() ? ", " : " ";
 
@@ -210,8 +207,7 @@ class TextFormatter {
 		return *this;
 	}
 
-	template <c_vec TVec>
-		requires(!is_right_formattible<TVec>)
+	template <c_vec TVec> requires(!is_right_formattible<TVec>)
 	TextFormatter &operator<<(const TVec &vec) {
 		enum { N = TVec::vec_size };
 		if constexpr(N == 2)
@@ -288,8 +284,7 @@ class TextFormatter {
 			   detail::getTFValue(args)...);
 	}
 
-	template <c_formattible T>
-		requires(!is_enum<RemoveReference<T>>)
+	template <c_formattible T> requires(!is_enum<RemoveReference<T>>)
 	friend string toString(T &&value) {
 		return toString_(detail::getTFFunc<T>(), detail::getTFValue(value));
 	}
@@ -329,9 +324,7 @@ extern template TextFormatter &TextFormatter::operator<<(const Box<double3> &);
 
 string stdFormat(const char *format, ...) ATTRIB_PRINTF(1, 2);
 
-template <c_formattible T>
-	requires(!is_enum<RemoveReference<T>>)
-string toString(T &&value);
+template <c_formattible T> requires(!is_enum<RemoveReference<T>>) string toString(T &&value);
 
 template <c_formattible... T> string format(const char *str, T &&...);
 template <c_formattible... T> void print(const char *str, T &&...);

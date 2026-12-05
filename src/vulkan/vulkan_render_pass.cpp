@@ -29,7 +29,7 @@ static VkImageLayout toVkSubpassLayout(VImageLayout layout) {
 
 VulkanRenderPass::VulkanRenderPass(VkRenderPass handle, VObjectId id)
 	: VulkanObjectBase(handle, id) {}
-VulkanRenderPass ::~VulkanRenderPass() {
+VulkanRenderPass::~VulkanRenderPass() {
 	// TODO: here we probably don't need defer
 	deferredRelease(vkDestroyRenderPass, m_handle);
 }
