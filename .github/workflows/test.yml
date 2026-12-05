@@ -31,14 +31,14 @@ jobs:
         run: python tools\configure.py download-deps
 
       - name: Configure libfwk, tests & tools
-        run: python tools\configure.py -G ninja-clang-cl -T Debug -DFWK_UNITY_BUILD=ON
+        run: python tools\configure.py -G ninja-clang-cl -T Release -DFWK_UNITY_BUILD=ON
 
       - name: Build libfwk, tests & tools
         run: cmake --build build --parallel
 
       - name: Run tests
         run: |
-          cd build\Debug\tests
+          cd build\Release\tests
           .\stuff
           .\math
           .\variant_perf
@@ -58,14 +58,14 @@ jobs:
       - name: Configure libfwk
         run: |
           export CXX=clang++-18
-          python tools/configure.py -G ninja -T Debug -DFWK_UNITY_BUILD=ON
+          python tools/configure.py -G ninja -T Release -DFWK_UNITY_BUILD=ON
 
       - name: Build libfwk, tests & tools
         run: cmake --build build -j8
 
       - name: Run tests
         run: |
-          cd build/Debug/tests
+          cd build/Release/tests
           ./stuff
           ./math
           ./variant_perf
