@@ -286,7 +286,11 @@ class Generator(enum.Enum):
     NINJA_MSVC = "ninja-msvc"
     VS_CLANG_CL = "vs-clang-cl"
     NINJA = "ninja"
-    DEFAULT = "default"
+    CMAKE_DEFAULT = "cmake-default"
+
+
+def default_generator() -> Generator:
+    return Generator.NINJA_CLANG_CL if os.name == "nt" else Generator.NINJA
 
 
 @dataclass
@@ -324,7 +328,7 @@ def vs_clang_cl_path(build_platform_info: BuildPlatformInfo | None) -> str:
 
 def build_platform_info(args: argparse.Namespace, generator: Generator) -> BuildPlatformInfo | None:
     if os.name == "nt":
-        if generator == Generator.DEFAULT:
+        if generator == Generator.CMAKE_DEFAULT:
             # Platform info not required in this case
             return None
         return windows_build_platform_info(args.vs_path)
@@ -345,7 +349,7 @@ def build_environment(
 
 
 def valid_generators() -> list[str]:
-    generators = [Generator.DEFAULT.value]
+    generators = [Generator.CMAKE_DEFAULT.value]
     if os.name == "nt":
         generators += [
             Generator.NINJA_CLANG_CL.value,
@@ -382,7 +386,7 @@ def generator_options(
     elif generator == Generator.NINJA:
         options += ["-G", "Ninja"]
     else:
-        assert generator == Generator.DEFAULT
+        assert generator == Generator.CMAKE_DEFAULT
     return options
 
 
@@ -750,7 +754,7 @@ class CMakeConfig:
     source_dir: str
     build_dir: str
     build_type: BuildType | None = BuildType.DEBUG
-    generator: Generator | None = Generator.DEFAULT
+    generator: Generator | None = field(default_factory=default_generator)
     cmake_defines: dict = field(default_factory=dict)
     build_platform_info: BuildPlatformInfo | None = None
 
@@ -777,7 +781,7 @@ class BuildOptions:
     platform: str = current_platform()
     clean_build: bool = False
     skip_download_source: bool = False
-    generator: Generator = Generator.DEFAULT
+    generator: Generator = field(default_factory=default_generator)
     build_platform_info: BuildPlatformInfo | None = None
 
     @staticmethod
@@ -785,7 +789,7 @@ class BuildOptions:
         self = BuildOptions()
         self.clean_build = args.clean_build
         self.skip_download_source = args.skip_download_source
-        self.generator = Generator(args.generator) if args.generator else Generator.DEFAULT
+        self.generator = Generator(args.generator) if args.generator else default_generator()
         self.build_platform_info = build_platform_info(args, self.generator)
         return self
 
@@ -1328,21 +1332,27 @@ def parse_arguments() -> argparse.Namespace:
             dest="generator",
             type=str,
             choices=valid_generators(),
-            default=Generator.DEFAULT.value,
-            help="CMake generator and compiler set to use.",
+            default=default_generator().value,
+            help="CMake generator and compiler set to use "
+            f"(default: {default_generator().value}).",
         )
 
     for sub_parser in [configure_parser]:
-        sub_parser.add_argument(
-            "-B", dest="build_dir", type=str, default="build", help="Target build directory."
-        )
         sub_parser.add_argument(
             "-T",
             "--build-type",
             type=str,
             choices=[bt.value for bt in BuildType],
             default=BuildType.DEBUG.value,
-            help="Build type.",
+            help=f"Build type (default: {BuildType.DEBUG.value}).",
+        )
+        sub_parser.add_argument(
+            "-B",
+            dest="build_dir",
+            type=str,
+            default=None,
+            help="Target build directory (default: build-{release/develop/debug}/ "
+            "depending on build type or build-vs/ for Visual Studio generator).",
         )
         sub_parser.add_argument(
             "-D",
@@ -1402,12 +1412,20 @@ def parse_arguments() -> argparse.Namespace:
 
 def configure_main(args: argparse.Namespace):
     source_dir = os.path.abspath(os.getcwd())
-    build_dir = os.path.abspath(args.build_dir) or os.path.join(source_dir, "build")
+    build_type = BuildType(args.build_type)
     generator = Generator(args.generator)
+    if args.build_dir:
+        build_dir = os.path.abspath(args.build_dir)
+    elif generator == Generator.VS_CLANG_CL:
+        # Visual Studio is a multi-config generator, so build type is not part of the dir name
+        build_dir = os.path.join(source_dir, "build-vs")
+    else:
+        build_dir = os.path.join(source_dir, f"build-{build_type.value.lower()}")
+
     cmake_config = CMakeConfig(
         source_dir=source_dir,
         build_dir=build_dir,
-        build_type=BuildType(args.build_type),
+        build_type=build_type,
         generator=generator,
         cmake_defines={k: v for k, v in (define.split("=", 1) for define in args.cmake_defines)},
         build_platform_info=build_platform_info(args, generator),

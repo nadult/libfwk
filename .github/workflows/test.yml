@@ -34,11 +34,11 @@ jobs:
         run: python tools\configure.py -G ninja-clang-cl -T Release -DFWK_UNITY_BUILD=ON
 
       - name: Build libfwk, tests & tools
-        run: cmake --build build --parallel
+        run: cmake --build build-release --parallel
 
       - name: Run tests
         run: |
-          cd build\Release\tests
+          cd build-release\Release\tests
           .\stuff
           .\math
           .\variant_perf
@@ -61,11 +61,11 @@ jobs:
           python tools/configure.py -G ninja -T Release -DFWK_UNITY_BUILD=ON
 
       - name: Build libfwk, tests & tools
-        run: cmake --build build -j8
+        run: cmake --build build-release -j8
 
       - name: Run tests
         run: |
-          cd build/Release/tests
+          cd build-release/Release/tests
           ./stuff
           ./math
           ./variant_perf
