@@ -220,7 +220,7 @@ Ex<> VulkanImage::upload(const Image &src, int2 target_offset, int target_mip,
 }
 
 VulkanImageView::VulkanImageView(VkImageView handle, VObjectId id) : VulkanObjectBase(handle, id) {}
-VulkanImageView ::~VulkanImageView() { deferredRelease(vkDestroyImageView, m_handle); }
+VulkanImageView::~VulkanImageView() { deferredRelease(vkDestroyImageView, m_handle); }
 
 PVImageView VulkanImageView::create(PVImage image, Maybe<VImageAspectFlags> aspect) {
 	VkImageViewCreateInfo ci{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};

@@ -115,8 +115,7 @@ template <class T> constexpr EnumFlags<T> mask(bool cond, AllEnums<T>) {
 template <c_enum T> constexpr EnumFlags<T> mask(bool cond, T val) {
 	return cond ? val : EnumFlags<T>();
 }
-template <class C, class T>
-	requires(is_convertible<C, bool>)
+template <class C, class T> requires(is_convertible<C, bool>)
 constexpr EnumFlags<T> mask(C cond, EnumFlags<T> val) {
 	return cond ? val : EnumFlags<T>();
 }

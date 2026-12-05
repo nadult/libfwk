@@ -190,8 +190,7 @@ template <typename... Types> class Variant {
 		new(&data) First();
 	}
 
-	template <class T, class DT = Decay<T>, int index = type_index_<DT>>
-		requires(index != -1)
+	template <class T, class DT = Decay<T>, int index = type_index_<DT>> requires(index != -1)
 	Variant(T &&val) : type_index(index) {
 		new(&data) DT(std::forward<T>(val));
 	}
@@ -199,8 +198,7 @@ template <typename... Types> class Variant {
 	// Initializing reference type
 	template <class T,
 			  int index = (type_index_<T &> == -1 ? type_index_<const T &> : type_index_<T &>)>
-		requires(index != -1)
-	Variant(T &val) : type_index(index) {
+	requires(index != -1) Variant(T &val) : type_index(index) {
 		new (&data)(T *)(&val);
 	}
 
@@ -230,8 +228,7 @@ template <typename... Types> class Variant {
 		return *this;
 	}
 
-	template <typename T, class DT = Decay<T>, int index = type_index_<DT>>
-		requires(index != -1)
+	template <typename T, class DT = Decay<T>, int index = type_index_<DT>> requires(index != -1)
 	void operator=(T &&rhs) {
 		if constexpr(std::is_move_assignable<T>::value)
 			if(index == type_index) {
@@ -244,8 +241,7 @@ template <typename... Types> class Variant {
 		new(&data) DT(std::move(rhs));
 	}
 
-	template <typename T, int index = type_index_<T>>
-		requires(index != -1)
+	template <typename T, int index = type_index_<T>> requires(index != -1)
 	void operator=(const T &rhs) {
 		if constexpr(std::is_move_assignable<T>::value)
 			if(index == type_index) {
@@ -261,8 +257,7 @@ template <typename... Types> class Variant {
 	// Assigning reference type
 	template <typename T,
 			  int index = (type_index_<T &> == -1 ? type_index_<const T &> : type_index_<T &>)>
-		requires(index != -1)
-	void operator=(T &rhs) {
+	requires(index != -1) void operator=(T &rhs) {
 		Helper::destroy(type_index, &data);
 		type_index = index;
 		new (&data)(T *)(&rhs);
@@ -279,62 +274,42 @@ template <typename... Types> class Variant {
 		type_index = type_index_<T>;
 	}
 
-	template <typename T>
-		requires(valid_type<T>)
-	T &get() & {
+	template <typename T> requires(valid_type<T>) T &get() & {
 		if(type_index == type_index_<T> || ndebug_access)
 			return access<T>();
 		else
 			FWK_FATAL("Bad variant access in get()");
 	}
 
-	template <typename T>
-		requires(valid_type<T>)
-	T const &get() const & {
+	template <typename T> requires(valid_type<T>) T const &get() const & {
 		if(type_index == type_index_<T> || ndebug_access)
 			return access<const T>();
 		else
 			FWK_FATAL("Bad variant access in get()");
 	}
 
-	template <typename T>
-		requires(valid_type<T>)
-	operator T *() & {
+	template <typename T> requires(valid_type<T>) operator T *() & {
 		return type_index == type_index_<T> ? &access<T>() : nullptr;
 	}
 
-	template <typename T>
-		requires(valid_type<T>)
-	operator const T *() const & {
+	template <typename T> requires(valid_type<T>) operator const T *() const & {
 		return type_index == type_index_<T> ? &access<const T>() : nullptr;
 	}
 
 	// Accessing references
-	template <typename T>
-		requires(valid_type<T &>)
-	operator T *() & {
+	template <typename T> requires(valid_type<T &>) operator T *() & {
 		return type_index == type_index_<T &> ? &access<T &>() : nullptr;
 	}
 
-	template <typename T>
-		requires(valid_type<T &>)
-	operator const T *() const & {
+	template <typename T> requires(valid_type<T &>) operator const T *() const & {
 		return type_index == type_index_<T &> ? &access<const T &>() : nullptr;
 	}
 
-	template <typename T>
-		requires(valid_type<T>)
-	T &get() && = delete;
-	template <typename T>
-		requires(valid_type<T>)
-	T const &get() const && = delete;
+	template <typename T> requires(valid_type<T>) T &get() && = delete;
+	template <typename T> requires(valid_type<T>) T const &get() const && = delete;
 
-	template <typename T>
-		requires(valid_type<T>)
-	operator T *() && = delete;
-	template <typename T>
-		requires(valid_type<T>)
-	operator const T *() const && = delete;
+	template <typename T> requires(valid_type<T>) operator T *() && = delete;
+	template <typename T> requires(valid_type<T>) operator const T *() const && = delete;
 
 	int which() const { return type_index; }
 

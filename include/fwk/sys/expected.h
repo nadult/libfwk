@@ -231,8 +231,7 @@ constexpr bool is_ex_constructible =
 // };
 // ...
 // construct<MyClass>(11);
-template <class T, class... Args>
-	requires(is_ex_constructible<T, Args...>)
+template <class T, class... Args> requires(is_ex_constructible<T, Args...>)
 Ex<T> construct(Args &&...args) {
 	T out;
 	auto result = out.exConstruct(std::forward<Args>(args)...);

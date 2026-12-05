@@ -43,8 +43,7 @@ template <c_vec<2> T> int quadrant(const T &vec) {
 
 // TODO: simplify ?
 template <c_vec<2> T, class Func, class Result = ApplyResult<Func, int>>
-	requires(is_same<Result, T>)
-int ccwNext(T vec, int count, const Func &vecs) {
+requires(is_same<Result, T>) int ccwNext(T vec, int count, const Func &vecs) {
 	DASSERT(count > 0);
 
 	int best = -1, negative = -1;

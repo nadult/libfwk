@@ -42,17 +42,12 @@ template <class Base> class TStream : public Base {
 	using Base::seek;
 
 	// TODO: rename to save/load Span
-	template <c_span TSpan>
-		requires(is_flat_data<SpanBase<TSpan>>)
-	void saveData(const TSpan &);
-	template <c_span TSpan>
-		requires(!is_const<SpanBase<TSpan>> && is_flat_data<SpanBase<TSpan>>)
+	template <c_span TSpan> requires(is_flat_data<SpanBase<TSpan>>) void saveData(const TSpan &);
+	template <c_span TSpan> requires(!is_const<SpanBase<TSpan>> && is_flat_data<SpanBase<TSpan>>)
 	void loadData(TSpan &);
 
 	template <c_flat_data T> void saveData(Span<const T>);
-	template <c_flat_data T>
-		requires(!is_const<T>)
-	void loadData(Span<T>);
+	template <c_flat_data T> requires(!is_const<T>) void loadData(Span<T>);
 
 	// TODO: support for serializing vector< >, maybe < > of saveable ?
 	template <c_flat_data T> TStream &operator<<(const T &);
@@ -172,14 +167,13 @@ using Stream = TStream<BaseStream>;
 #define TEMPLATE template <class TBase>
 #define TSTREAM TStream<TBase>
 
-TEMPLATE template <c_span TSpan>
-	requires(is_flat_data<SpanBase<TSpan>>)
+TEMPLATE template <c_span TSpan> requires(is_flat_data<SpanBase<TSpan>>)
 void TSTREAM::saveData(const TSpan &data) {
 	this->saveData(cspan(data).template reinterpret<char>());
 }
 
 TEMPLATE template <c_span TSpan>
-	requires(!is_const<SpanBase<TSpan>> && is_flat_data<SpanBase<TSpan>>)
+requires(!is_const<SpanBase<TSpan>> && is_flat_data<SpanBase<TSpan>>)
 void TSTREAM::loadData(TSpan &data) {
 	this->loadData(span(data).template reinterpret<char>());
 }
@@ -188,9 +182,7 @@ TEMPLATE template <c_flat_data T> void TSTREAM::saveData(Span<const T> data) {
 	this->saveData(data.template reinterpret<char>());
 }
 
-TEMPLATE template <c_flat_data T>
-	requires(!is_const<T>)
-void TSTREAM::loadData(Span<T> data) {
+TEMPLATE template <c_flat_data T> requires(!is_const<T>) void TSTREAM::loadData(Span<T> data) {
 	this->loadData(data.template reinterpret<char>());
 }
 
