@@ -1254,76 +1254,95 @@ def download_package(deps: DependenciesJson, package_name: str, deps_dir: str):
 # =================================================================================================
 
 
+class Help:
+    """Help strings for command line arguments."""
+
+    prog = (
+        "Configures CMake/C++ projects including dependencies management "
+        "(downloading, building and installation)."
+    )
+    commands = "Available commands:"
+
+    # Commands
+    configure = (
+        "[DEFAULT] Configure CMake/C++ project by running CMake with proper settings and "
+        "in an appropriate environment. Currently it's mainly useful on Windows "
+        "to properly & easily setup ninja or Visual Studio-based builds."
+    )
+    download = "Download prebuilt packages from caches."
+    build = "Build dependencies locally by using recipies or by downloading it from conan center."
+    package = "Build dependency packages which can later be downloaded from package caches."
+    list = "List dependencies which can be downloaded or built."
+    find_vcvars = "Find and print path to vcvars64.bat."
+
+    # Options
+    deps_file = (
+        "Path to the file with a list of packages to install. "
+        "If not specified then dependencies.json in current directory will be used."
+    )
+    root_dir = (
+        "Specifies root project directory in which build/ and dependencies/ subdirs "
+        "will be created. If not specified then directory in which dependencies.json "
+        "file is located will be used."
+    )
+    clean = (
+        "If specified then the target directory will be cleaned before "
+        "installing new libraries. When downloading all packages this is done by default."
+    )
+    clean_build = "Build directory will be cleaned before configuring & building."
+    skip_download = "Skip downloading sources if they are already present in the source directory."
+    generator = f"CMake generator and compiler set to use (default: {default_generator().value})."
+    build_type = f"Build type (default: {BuildType.DEBUG.value})."
+    build_dir = (
+        "Target build directory (default: build-{release/develop/debug}/ "
+        "depending on build type or build-vs/ for Visual Studio generator)."
+    )
+    defines = "CMake definitions (can be specified multiple times)."
+    vs_path = (
+        "Path to Visual Studio installation "
+        "(optional, can be used when installed at a non-standard path)."
+    )
+
+    # Positional package selection
+    download_deps = (
+        "Selection of packages to download. "
+        "If omitted all required dependencies will be downloaded."
+    )
+    build_deps = (
+        "Selection of dependencies to build. "
+        "If omitted all buildable dependencies will be built."
+    )
+    package_deps = (
+        "Selection of dependencies to build and package. "
+        "If omitted all buildable dependencies will be built and packaged."
+    )
+
+
 def parse_arguments() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        prog="configure.py",
-        description="Configures CMake/C++ projects including dependencies management "
-        "(downloading, building and installation). ",
-    )
-    sub_parsers = parser.add_subparsers(help="Available commands:", dest="command")
+    parser = argparse.ArgumentParser(prog="configure.py", description=Help.prog)
+    sub_parsers = parser.add_subparsers(help=Help.commands, dest="command")
 
-    configure_parser = sub_parsers.add_parser(
-        "configure",
-        help="[DEFAULT] Configure CMake/C++ project by running CMake with proper settings and "
-        "in an appropriate environment. Currently it's mainly useful on Windows"
-        " to properly & easily setup ninja or Visual Studio-based builds.",
-    )
-
-    download_parser = sub_parsers.add_parser(
-        "download-deps", help="Download prebuilt packages from caches."
-    )
-    build_parser = sub_parsers.add_parser(
-        "build-deps",
-        help="Build dependencies locally by using recipies or by downloading it from conan center.",
-    )
-    package_parser = sub_parsers.add_parser(
-        "package-deps",
-        help="Build dependency packages which can later be downloaded from " "package caches.",
-    )
-    list_parser = sub_parsers.add_parser(
-        "list-deps",
-        help="List dependencies which can be downloaded or built.",
-    )
+    configure_parser = sub_parsers.add_parser("configure", help=Help.configure)
+    download_parser = sub_parsers.add_parser("download-deps", help=Help.download)
+    build_parser = sub_parsers.add_parser("build-deps", help=Help.build)
+    package_parser = sub_parsers.add_parser("package-deps", help=Help.package)
+    list_parser = sub_parsers.add_parser("list-deps", help=Help.list)
 
     for sub_parser in [download_parser, build_parser, package_parser, list_parser]:
-        sub_parser.add_argument(
-            "-F",
-            "--deps-file",
-            type=str,
-            help="Path to the file with a list of packages to install. "
-            "If not specified then dependencies.json in current directory will be used.",
-        )
-        sub_parser.add_argument(
-            "-R",
-            "--root-dir",
-            type=str,
-            help="Specifies root project directory in which build/ and dependencies/ subdirs "
-            " will be created. If not specified then directory in which dependencies.json "
-            "file is located will be used. ",
-        )
+        sub_parser.add_argument("-F", "--deps-file", type=str, help=Help.deps_file)
+        sub_parser.add_argument("-R", "--root-dir", type=str, help=Help.root_dir)
 
     for sub_parser in [download_parser, build_parser, package_parser]:
-        sub_parser.add_argument(
-            "--clean",
-            action="store_true",
-            help="If specified then the target directory will be cleaned before "
-            "installing new libraries. When downloading all packages this is done by default.",
-        )
+        sub_parser.add_argument("--clean", action="store_true", help=Help.clean)
 
     list_parser.add_argument("--downloadable-only", action="store_true")
     list_parser.add_argument("--buildable-only", action="store_true")
     list_parser.add_argument("--platform", type=str, choices=valid_platforms())
 
     for sub_parser in [build_parser, package_parser]:
+        sub_parser.add_argument("--clean-build", action="store_true", help=Help.clean_build)
         sub_parser.add_argument(
-            "--clean-build",
-            action="store_true",
-            help="Build directory will be cleaned before configuring & building.",
-        )
-        sub_parser.add_argument(
-            "--skip-download-source",
-            action="store_true",
-            help="Skip downloading sources if they are already present in the source directory.",
+            "--skip-download-source", action="store_true", help=Help.skip_download
         )
 
     for sub_parser in [build_parser, package_parser, configure_parser]:
@@ -1333,72 +1352,34 @@ def parse_arguments() -> argparse.Namespace:
             type=str,
             choices=valid_generators(),
             default=default_generator().value,
-            help="CMake generator and compiler set to use "
-            f"(default: {default_generator().value}).",
+            help=Help.generator,
         )
 
-    for sub_parser in [configure_parser]:
-        sub_parser.add_argument(
-            "-T",
-            "--build-type",
-            type=str,
-            choices=[bt.value for bt in BuildType],
-            default=BuildType.DEBUG.value,
-            help=f"Build type (default: {BuildType.DEBUG.value}).",
-        )
-        sub_parser.add_argument(
-            "-B",
-            dest="build_dir",
-            type=str,
-            default=None,
-            help="Target build directory (default: build-{release/develop/debug}/ "
-            "depending on build type or build-vs/ for Visual Studio generator).",
-        )
-        sub_parser.add_argument(
-            "-D",
-            action="append",
-            dest="cmake_defines",
-            default=[],
-            help="CMake definitions (can be specified multiple times).",
-        )
+    build_types = [bt.value for bt in BuildType]
+    configure_parser.add_argument(
+        "-T",
+        "--build-type",
+        type=str,
+        choices=build_types,
+        default=BuildType.DEBUG.value,
+        help=Help.build_type,
+    )
+    configure_parser.add_argument("-B", dest="build_dir", type=str, help=Help.build_dir)
+    configure_parser.add_argument(
+        "-D", action="append", dest="cmake_defines", default=[], help=Help.defines
+    )
 
     if os.name == "nt":
-        find_vcvars_parser = sub_parsers.add_parser(
-            "find-vcvars", help="Find and print path to vcvars64.bat."
-        )
+        find_vcvars_parser = sub_parsers.add_parser("find-vcvars", help=Help.find_vcvars)
         for sub_parser in [build_parser, package_parser, configure_parser, find_vcvars_parser]:
-            sub_parser.add_argument(
-                "--vs-path",
-                type=str,
-                default=None,
-                help="Path to Visual Studio installation "
-                "(optional, can be used when installed at a non-standard path).",
-            )
-
-    download_help = (
-        "Selection of packages to download. "
-        "If omitted all required dependencies will be downloaded."
-    )
-    build_help = (
-        "Selection of dependencies to build. "
-        "If omitted all buildable dependencies will be built."
-    )
-    package_help = (
-        "Selection of dependencies to build and package. "
-        "If omitted all buildable dependencies will be built and packaged."
-    )
+            sub_parser.add_argument("--vs-path", type=str, help=Help.vs_path)
 
     for sub_parser, help_text in [
-        (download_parser, download_help),
-        (build_parser, build_help),
-        (package_parser, package_help),
+        (download_parser, Help.download_deps),
+        (build_parser, Help.build_deps),
+        (package_parser, Help.package_deps),
     ]:
-        sub_parser.add_argument(
-            "dependencies",
-            nargs="*",
-            metavar="PACKAGE",
-            help=help_text,
-        )
+        sub_parser.add_argument("dependencies", nargs="*", metavar="PACKAGE", help=help_text)
 
     argv = sys.argv[1:]
     commands = list(sub_parsers.choices)
