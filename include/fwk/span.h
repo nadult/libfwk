@@ -50,22 +50,19 @@ template <class T, int min_size /*= 0*/> class Span {
 	Span(const Span &other) : m_data(other.m_data), m_size(other.m_size) {}
 	Span &operator=(const Span &) = default;
 
-	template <int rhs_min_size>
-		requires(rhs_min_size >= min_size)
+	template <int rhs_min_size> requires(rhs_min_size >= min_size)
 	Span(Span<T, rhs_min_size> range) : m_data(range.data()), m_size(range.size()) {}
 
-	template <class U = T>
-		requires(fwk::is_const<U>)
+	template <class U = T> requires(fwk::is_const<U>)
 	Span(const Span<value_type, min_size> &range) : m_data(range.data()), m_size(range.size()) {}
 
 	Span(const std::initializer_list<T> &list) : Span(list.begin(), list.end()) {}
 
-	template <c_span TSpan>
-		requires(is_same<SpanBase<TSpan>, T> && !is_same<TSpan, Span>)
+	template <c_span TSpan> requires(is_same<SpanBase<TSpan>, T> && !is_same<TSpan, Span>)
 	Span(TSpan &rhs) : Span(fwk::data(rhs), fwk::size(rhs)) {}
 
 	template <c_span TSpan>
-		requires(is_same<SpanBase<TSpan>, value_type> && !is_same<TSpan, Span> && is_const)
+	requires(is_same<SpanBase<TSpan>, value_type> && !is_same<TSpan, Span> && is_const)
 	Span(const TSpan &rhs) : Span(fwk::data(rhs), fwk::size(rhs)) {}
 
 	const T *begin() const { return m_data; }
@@ -105,8 +102,7 @@ template <class T, int min_size /*= 0*/> class Span {
 		return {m_data + start, end - start};
 	}
 
-	template <class U>
-		requires(is_same<RemoveConst<U>, value_type>)
+	template <class U> requires(is_same<RemoveConst<U>, value_type>)
 	bool operator==(Span<U> rhs) const {
 		if(m_size != rhs.size())
 			return false;
@@ -116,8 +112,7 @@ template <class T, int min_size /*= 0*/> class Span {
 		return true;
 	}
 
-	template <class U>
-		requires(is_same<RemoveConst<U>, value_type>)
+	template <class U> requires(is_same<RemoveConst<U>, value_type>)
 	bool operator<(Span<U> rhs) const {
 		return std::lexicographical_compare(begin(), end(), rhs.begin(), rhs.end());
 	}
@@ -160,8 +155,7 @@ template <c_span TSpan> Span<SpanBase<TSpan>> subSpan(TSpan &v, int start, int e
 	return span(v).subSpan(start, end);
 }
 
-template <c_span TSpan, class T>
-	requires(is_same<T, SpanBase<TSpan>>)
+template <c_span TSpan, class T> requires(is_same<T, SpanBase<TSpan>>)
 int spanMemberIndex(const TSpan &span, const T &elem) {
 	auto *ptr = &elem;
 	PASSERT("Element is not a member of span" && ptr >= span.begin() && ptr < span.end());

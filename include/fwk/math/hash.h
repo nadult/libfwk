@@ -83,21 +83,18 @@ template <class H, class... Types> H computeHash(const LightTuple<Types...> &tup
 	return computeTupleHash<H, 0>(tuple);
 }
 
-template <class H, class T>
-	requires(has_tied_member<T>)
+template <class H, class T> requires(has_tied_member<T>)
 H computeHash(const T &object, PriorityTag2) {
 	return computeTupleHash<H, 0>(object.tied());
 }
 
 template <class H, class T, class Ret = decltype(DECLVAL(const T &).hash())>
-	requires(c_integral<Ret>)
-H computeHash(const T &object, PriorityTag3) {
+requires(c_integral<Ret>) H computeHash(const T &object, PriorityTag3) {
 	return object.hash();
 }
 
 template <class H, class T, class Ret = decltype(DECLVAL(const T &).template hash<H>())>
-	requires(is_same<Ret, H>)
-H computeHash(const T &object, PriorityTag4) {
+requires(is_same<Ret, H>) H computeHash(const T &object, PriorityTag4) {
 	return object.template hash<H>();
 }
 

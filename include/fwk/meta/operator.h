@@ -58,62 +58,52 @@ UNARY_OP_RESULT(PreIncrement)
 
 // Automatic operators for user types: +=, -=, *=, /=, |=, &=, <=, >=, >, !=
 
-template <class L, class R>
-	requires(is_same<AddResult<L, R>, L> && !std::is_scalar_v<L>)
+template <class L, class R> requires(is_same<AddResult<L, R>, L> && !std::is_scalar_v<L>)
 void operator+=(L &a, const R &b) {
 	a = a + b;
 }
 
-template <class L, class R>
-	requires(is_same<SubResult<L, R>, L> && !std::is_scalar_v<L>)
+template <class L, class R> requires(is_same<SubResult<L, R>, L> && !std::is_scalar_v<L>)
 void operator-=(L &a, const R &b) {
 	a = a - b;
 }
 
-template <class L, class R>
-	requires(is_same<MulResult<L, R>, L> && !std::is_scalar_v<L>)
+template <class L, class R> requires(is_same<MulResult<L, R>, L> && !std::is_scalar_v<L>)
 void operator*=(L &a, const R &b) {
 	a = a * b;
 }
 
-template <class L, class R>
-	requires(is_same<DivResult<L, R>, L> && !std::is_scalar_v<L>)
+template <class L, class R> requires(is_same<DivResult<L, R>, L> && !std::is_scalar_v<L>)
 void operator/=(L &a, const R &b) {
 	a = a / b;
 }
 
-template <class L, class R>
-	requires(is_same<OrResult<L, R>, L> && !std::is_scalar_v<L>)
+template <class L, class R> requires(is_same<OrResult<L, R>, L> && !std::is_scalar_v<L>)
 void operator|=(L &a, const R &b) {
 	a = a | b;
 }
 
-template <class L, class R>
-	requires(is_same<AndResult<L, R>, L> && !std::is_scalar_v<L>)
+template <class L, class R> requires(is_same<AndResult<L, R>, L> && !std::is_scalar_v<L>)
 void operator&=(L &a, const R &b) {
 	a = a & b;
 }
 
-template <class L, class R>
-	requires(detail::can_auto_compare<R, L>)
+template <class L, class R> requires(detail::can_auto_compare<R, L>)
 bool operator>(const L &a, const R &b) {
 	return b < a;
 }
 
-template <class L, class R>
-	requires(detail::can_auto_compare<L, R>)
+template <class L, class R> requires(detail::can_auto_compare<L, R>)
 bool operator>=(const L &a, const R &b) {
 	return !(a < b);
 }
 
-template <class L, class R>
-	requires(detail::can_auto_compare<R, L>)
+template <class L, class R> requires(detail::can_auto_compare<R, L>)
 bool operator<=(const L &a, const R &b) {
 	return !(b < a);
 }
 
-template <class L, class R>
-	requires(equality_comparable<L, R>)
+template <class L, class R> requires(equality_comparable<L, R>)
 bool operator!=(const L &a, const R &b) {
 	return !(a == b);
 }

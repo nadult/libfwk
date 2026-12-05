@@ -236,8 +236,7 @@ template <class T> class Box {
 
 template <class T> Box<T> enclose(const Box<T> &box) { return box; }
 
-template <class TRange, class T = RemoveConst<RangeBase<TRange>>>
-	requires(c_vec<T>)
+template <class TRange, class T = RemoveConst<RangeBase<TRange>>> requires(c_vec<T>)
 Box<T> enclose(const TRange &points) {
 	if(fwk::empty(points))
 		return {};
@@ -305,8 +304,7 @@ namespace detail {
 	};
 }
 
-template <c_range TRange, class T = RangeBase<TRange>>
-	requires(detail::IsEnclosable<T>::value)
+template <c_range TRange, class T = RangeBase<TRange>> requires(detail::IsEnclosable<T>::value)
 auto encloseRange(const TRange &objects) {
 	using Box = decltype(enclose(DECLVAL(T)));
 	if(objects.empty())

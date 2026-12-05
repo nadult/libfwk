@@ -57,8 +57,7 @@ class TextParser {
 	TextParser &operator>>(long long &) EXCEPT;
 	TextParser &operator>>(unsigned long long &) EXCEPT;
 
-	template <c_span TSpan, class T = SpanBase<TSpan>>
-		requires is_parsable<T>
+	template <c_span TSpan, class T = SpanBase<TSpan>> requires is_parsable<T>
 	void parseSpan(TSpan &span) EXCEPT {
 		for(auto &elem : span)
 			*this >> elem;
@@ -126,8 +125,7 @@ TextParser &operator>>(TextParser &, vector<string> &) EXCEPT;
 TextParser &operator>>(TextParser &, vector<int> &) EXCEPT;
 TextParser &operator>>(TextParser &, vector<float> &) EXCEPT;
 
-template <c_parsable T>
-	requires(!detail::VariableParseElements<T>::value)
+template <c_parsable T> requires(!detail::VariableParseElements<T>::value)
 TextParser &operator>>(TextParser &parser, vector<T> &vec) EXCEPT {
 	parser.advanceWhitespace();
 	vec.clear();
@@ -138,14 +136,9 @@ TextParser &operator>>(TextParser &parser, vector<T> &vec) EXCEPT {
 	return parser;
 }
 
-template <class T>
-	requires(is_one_of<T, Str, ZStr, string>)
-T fromString(ZStr v) {
-	return v;
-}
+template <class T> requires(is_one_of<T, Str, ZStr, string>) T fromString(ZStr v) { return v; }
 
-template <c_parsable T>
-	requires(!is_enum<T> && !is_one_of<T, Str, ZStr, string>)
+template <c_parsable T> requires(!is_enum<T> && !is_one_of<T, Str, ZStr, string>)
 T fromString(ZStr str) EXCEPT {
 	TextParser parser(str);
 	T out;
@@ -157,8 +150,7 @@ T fromString(ZStr str) EXCEPT {
 	return out;
 }
 
-template <c_parsable T>
-	requires(!is_enum<T>)
+template <c_parsable T> requires(!is_enum<T>)
 T tryFromString(ZStr str, const T &on_error = {}) NOEXCEPT {
 	QuietExceptionBlock quiet;
 	TextParser parser(str);
@@ -173,9 +165,7 @@ T tryFromString(ZStr str, const T &on_error = {}) NOEXCEPT {
 	return out;
 }
 
-template <c_parsable T>
-	requires(!is_enum<T>)
-Maybe<T> maybeFromString(ZStr str) NOEXCEPT {
+template <c_parsable T> requires(!is_enum<T>) Maybe<T> maybeFromString(ZStr str) NOEXCEPT {
 	QuietExceptionBlock quiet;
 	TextParser parser(str);
 	T out;
