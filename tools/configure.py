@@ -292,8 +292,9 @@ class Generator(enum.Enum):
 @dataclass
 class BuildPlatformInfo:
     vs_year: int | None = None
-    vs_major: int | None = None
+    vs_version: int | None = None
     vs_env: dict | None = None
+    vs_path: str | None = None
 
 
 def windows_build_platform_info(vs_path: str | None = None) -> BuildPlatformInfo:
@@ -305,7 +306,20 @@ def windows_build_platform_info(vs_path: str | None = None) -> BuildPlatformInfo
     vs_year_version = visual_studio_year_version(vs_path, vs_env)
     if vs_year_version is None or vs_year_version[0] < 2022:
         raise RuntimeError("Visual Studio 2022 or later is required.")
-    return BuildPlatformInfo(vs_year=vs_year_version[0], vs_major=vs_year_version[1], vs_env=vs_env)
+    return BuildPlatformInfo(*vs_year_version, vs_env, vs_path)
+
+
+def vs_clang_cl_path(build_platform_info: BuildPlatformInfo | None) -> str:
+    """Returns path to clang-cl bundled with Visual Studio (C++ Clang tools component)."""
+    assert build_platform_info is not None and build_platform_info.vs_path is not None
+    vs_path = build_platform_info.vs_path
+    path = os.path.join(vs_path, "VC", "Tools", "Llvm", "x64", "bin", "clang-cl.exe")
+    if not os.path.exists(path):
+        raise RuntimeError(
+            f"clang-cl bundled with Visual Studio not found: {path}\n"
+            "Install 'C++ Clang tools for Windows' component in Visual Studio Installer."
+        )
+    return pathlib.Path(path).as_posix()
 
 
 def build_platform_info(args: argparse.Namespace, generator: Generator) -> BuildPlatformInfo | None:
@@ -348,9 +362,10 @@ def generator_options(
 ) -> dict:
     options = []
     if generator == Generator.NINJA_CLANG_CL:
+        clang_cl = vs_clang_cl_path(build_platform_info)
         options += ["-G", "Ninja"]
-        options += ["-DCMAKE_C_COMPILER=clang-cl"]
-        options += ["-DCMAKE_CXX_COMPILER=clang-cl"]
+        options += [f"-DCMAKE_C_COMPILER={clang_cl}"]
+        options += [f"-DCMAKE_CXX_COMPILER={clang_cl}"]
     elif generator == Generator.NINJA_MSVC:
         options += ["-G", "Ninja"]
         options += ["-DCMAKE_C_COMPILER=cl"]
@@ -358,11 +373,12 @@ def generator_options(
     elif generator == Generator.VS_CLANG_CL:
         assert build_platform_info is not None
         generator_name = (
-            f"Visual Studio {build_platform_info.vs_major} {build_platform_info.vs_year}"
+            f"Visual Studio {build_platform_info.vs_version} {build_platform_info.vs_year}"
         )
+        clang_cl = vs_clang_cl_path(build_platform_info)
         options += ["-G", generator_name]
-        options += ["-DCMAKE_C_COMPILER=clang-cl"]
-        options += ["-DCMAKE_CXX_COMPILER=clang-cl"]
+        options += [f"-DCMAKE_C_COMPILER={clang_cl}"]
+        options += [f"-DCMAKE_CXX_COMPILER={clang_cl}"]
     elif generator == Generator.NINJA:
         options += ["-G", "Ninja"]
     else:
