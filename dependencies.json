@@ -102,7 +102,9 @@
       "cmake-options": {
         "BUILD_SHARED_LIBS": "off",
         "ASSIMP_BUILD_TESTS": "off",
-        "ASSIMP_INSTALL_PDB": "off"
+        "ASSIMP_INSTALL_PDB": "off",
+        "ASSIMP_WARNINGS_AS_ERRORS": "off",
+        "ASSIMP_BUILD_USE_CCACHE": "off"
       },
       "install-files": [
         "include/.*",
@@ -201,6 +203,10 @@
       },
       "builds": {
         "windows:release:": {
+          "cmake-options": {
+            "CMAKE_C_FLAGS": "/DWIN32 /D_WINDOWS /W3 -msse4.1",
+            "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /W3 /GR /EHsc -msse4.1"
+          },
           "install-files": [
             "include/.*\\.*",
             "lib/OpenEXRCore\\.lib"
@@ -208,7 +214,9 @@
         },
         "windows:release:shared": {
           "cmake-options": {
-            "BUILD_SHARED_LIBS": "on"
+            "BUILD_SHARED_LIBS": "on",
+            "CMAKE_C_FLAGS": "/DWIN32 /D_WINDOWS /W3 -msse4.1",
+            "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /W3 /GR /EHsc -msse4.1"
           },
           "install-files": [
             "lib/OpenEXRCore.lib:lib/OpenEXRCore-shared.lib",
