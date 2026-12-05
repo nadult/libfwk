@@ -20,8 +20,7 @@ IndentRequires: true
 BreakBeforeConceptDeclarations: false
 BreakBeforeTernaryOperators: false
 
-#RequiresClausePosition: OwnLine
-#IndentRequiresClause: true
+RequiresClausePosition: SingleLine
 
 DeriveLineEnding: false
 UseCRLF: false
