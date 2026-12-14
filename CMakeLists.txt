@@ -52,13 +52,12 @@ message(STATUS "FWK: Dependencies dir = ${FWK_DEPENDENCIES_DIR}")
 # region                   Compiler configuration & default compiler flags
 # =================================================================================================
 
-if(FWK_UNITY_BUILD)
+if(FWK_UNITY_BUILD AND NOT CMAKE_BUILD_TYPE STREQUAL "Clangd")
 	set(CMAKE_UNITY_BUILD ON)
 endif()
 
 
-# Set custom configuration types
-set(CMAKE_CONFIGURATION_TYPES "Debug;Release;Develop" CACHE STRING "" FORCE)
+set(CMAKE_CONFIGURATION_TYPES "Debug;Release;Develop;Clangd" CACHE STRING "" FORCE)
 
 # Configuration-specific compiler flags
 if (WIN32)
@@ -66,23 +65,27 @@ if (WIN32)
 	set(CMAKE_CXX_FLAGS_DEBUG "/Zi /Od /MDd" CACHE STRING "" FORCE)
 	set(CMAKE_CXX_FLAGS_DEVELOP "/Zi /O2 /MD" CACHE STRING "" FORCE)
 	set(CMAKE_CXX_FLAGS_RELEASE "/O2 /Ob2 /MD" CACHE STRING "" FORCE)
+	set(CMAKE_CXX_FLAGS_CLANGD "/Zi /Od /MDd" CACHE STRING "" FORCE)
 
 	set(CMAKE_C_FLAGS_DEBUG ${CMAKE_CXX_FLAGS_DEBUG} CACHE STRING "" FORCE)
 	set(CMAKE_C_FLAGS_DEVELOP ${CMAKE_CXX_FLAGS_DEVELOP} CACHE STRING "" FORCE)
 	set(CMAKE_C_FLAGS_RELEASE ${CMAKE_CXX_FLAGS_RELEASE} CACHE STRING "" FORCE)
+	set(CMAKE_C_FLAGS_CLANGD ${CMAKE_CXX_FLAGS_CLANGD} CACHE STRING "" FORCE)
 else()
 	# GCC/Clang flags
 	set(CMAKE_CXX_FLAGS_DEBUG "-g -O0" CACHE STRING "" FORCE)
 	set(CMAKE_CXX_FLAGS_DEVELOP "-g -O2" CACHE STRING "" FORCE)
 	set(CMAKE_CXX_FLAGS_RELEASE "-O3" CACHE STRING "" FORCE)
+	set(CMAKE_CXX_FLAGS_CLANGD "-g -O0" CACHE STRING "" FORCE)
 
 	set(CMAKE_C_FLAGS_DEBUG ${CMAKE_CXX_FLAGS_DEBUG} CACHE STRING "" FORCE)
 	set(CMAKE_C_FLAGS_DEVELOP ${CMAKE_CXX_FLAGS_DEVELOP} CACHE STRING "" FORCE)
 	set(CMAKE_C_FLAGS_RELEASE ${CMAKE_CXX_FLAGS_RELEASE} CACHE STRING "" FORCE)
+	set(CMAKE_C_FLAGS_CLANGD ${CMAKE_CXX_FLAGS_CLANGD} CACHE STRING "" FORCE)
 endif()
 
 add_compile_definitions(
-	$<$<CONFIG:Debug>:FWK_DEBUG>
+	$<$<CONFIG:Debug,Clangd>:FWK_DEBUG>
 	$<$<CONFIG:Develop>:FWK_DEVELOP>
 	$<$<CONFIG:Release>:FWK_RELEASE>
 	FWK_DWARF_DISABLED
@@ -91,7 +94,7 @@ add_compile_definitions(
 # Set default build type if not specified
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 	set(CMAKE_BUILD_TYPE "Develop" CACHE STRING "Choose the type of build." FORCE)
-	set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "Develop")
+	set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "Develop" "Clangd")
 endif()
 
 
