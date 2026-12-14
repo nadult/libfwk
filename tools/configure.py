@@ -394,6 +394,7 @@ class BuildType(enum.Enum):
     DEBUG = "Debug"
     DEVELOP = "Develop"
     RELEASE = "Release"
+    CLANGD = "Clangd"
 
 
 # =================================================================================================
@@ -1294,7 +1295,7 @@ class Help:
     generator = f"CMake generator and compiler set to use (default: {default_generator().value})."
     build_type = f"Build type (default: {BuildType.DEBUG.value})."
     build_dir = (
-        "Target build directory (default: build-{release/develop/debug}/ "
+        "Target build directory (default: build-{release/develop/debug/clangd}/ "
         "depending on build type or build-vs/ for Visual Studio generator)."
     )
     defines = "CMake definitions (can be specified multiple times)."
