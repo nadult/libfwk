@@ -176,6 +176,16 @@ def zip_directory(target_dir: str, zip_path_base: str | None = None) -> str | No
     return zip_path
 
 
+def run_detached(cmd: list[str]):
+    kwargs = {}
+    if os.name == "nt":
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        kwargs["start_new_session"] = True
+    devnull = subprocess.DEVNULL
+    subprocess.Popen(cmd, stdout=devnull, stderr=devnull, stdin=devnull, **kwargs)
+
+
 def check_commands_available(commands: list[str]) -> bool:
     for command in commands:
         if shutil.which(command) is None:
@@ -1299,6 +1309,10 @@ class Help:
         "depending on build type or build-vs/ for Visual Studio generator)."
     )
     defines = "CMake definitions (can be specified multiple times)."
+    detach = (
+        "Run configuration in a detached background process and return immediately. "
+        "Output is discarded."
+    )
     vs_path = (
         "Path to Visual Studio installation "
         "(optional, can be used when installed at a non-standard path)."
@@ -1369,6 +1383,7 @@ def parse_arguments() -> argparse.Namespace:
     configure_parser.add_argument(
         "-D", action="append", dest="cmake_defines", default=[], help=Help.defines
     )
+    configure_parser.add_argument("--detach", action="store_true", help=Help.detach)
 
     if os.name == "nt":
         find_vcvars_parser = sub_parsers.add_parser("find-vcvars", help=Help.find_vcvars)
@@ -1403,6 +1418,13 @@ def configure_main(args: argparse.Namespace):
         build_dir = os.path.join(source_dir, "build-vs")
     else:
         build_dir = os.path.join(source_dir, f"build-{build_type.value.lower()}")
+
+    if args.detach:
+        cmd = [sys.executable, os.path.abspath(__file__)]
+        cmd += [arg for arg in sys.argv[1:] if arg != "--detach"]
+        run_detached(cmd)
+        print(f"Configuring {build_dir} in the background")
+        return
 
     cmake_config = CMakeConfig(
         source_dir=source_dir,
