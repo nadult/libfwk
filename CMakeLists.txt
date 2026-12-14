@@ -2,7 +2,6 @@
 # This file is part of libfwk. See license.txt for details.
 
 # TODO: paranoid mode
-# TODO: PCH
 # TODO: look for more stuff worth restoring from makefiles
 
 cmake_minimum_required(VERSION 3.23)
@@ -153,13 +152,6 @@ endfunction()
 
 project(libfwk)
 
-set(PCH_SOURCE "src/fwk_pch.h")
-if(WIN32)
-	# MSVC-specific PCH handling if needed
-elseif(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-	# GCC/Clang PCH handling
-endif()
-
 set(HDR_base
 	algorithm.h
 	any.h
@@ -211,7 +203,6 @@ set(SRC_base
 	bit_vector.cpp
 	enum.cpp
 	format.cpp
-	fwk_pch.h
 	hash_map_stats.cpp
 	logger.cpp
 	parse.cpp
