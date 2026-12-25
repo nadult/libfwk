@@ -98,7 +98,7 @@ endif()
 
 
 # =================================================================================================
-# region 				                 Utility functions
+# region 				             Utility functions & macros
 # =================================================================================================
 
 function(fwk_add_imported_dll TARGET_NAME DLL_NAME IMPLIB_NAME)
@@ -131,13 +131,36 @@ function(fwk_add_program GROUP NAME)
 	copy_runtime_dlls(${TARGET_NAME})
 endfunction()
 
+macro(append_files LIST_NAME PREFIX EXTENSION)
+	foreach(_NAME ${ARGN})
+		if("${PREFIX}" STREQUAL "./")
+			list(APPEND ${LIST_NAME} "${_NAME}${EXTENSION}")
+		else()
+			list(APPEND ${LIST_NAME} "${PREFIX}${_NAME}${EXTENSION}")
+		endif()
+	endforeach()
+endmacro()
+
+macro(add_headers MODULE_NAME PREFIX)
+	append_files(HEADERS_${MODULE_NAME} ${PREFIX} .h ${ARGN})
+endmacro()
+
+macro(add_sources MODULE_NAME PREFIX)
+	append_files(SOURCES_${MODULE_NAME} ${PREFIX} .cpp ${ARGN})
+endmacro()
+
+macro(add_headers_and_sources MODULE_NAME PREFIX)
+	add_headers(${MODULE_NAME} ${PREFIX} ${ARGN})
+	add_sources(${MODULE_NAME} ${PREFIX} ${ARGN})
+endmacro()
+
 function(fwk_add_module TARGET_NAME MODULE_NAME)
-	set(_SOURCES ${SRC_${MODULE_NAME}})
+	set(_SOURCES ${SOURCES_${MODULE_NAME}})
 	list(TRANSFORM _SOURCES PREPEND "src/")
-	set(_HEADERS ${HDR_${MODULE_NAME}})
+	set(_HEADERS ${HEADERS_${MODULE_NAME}})
 	list(TRANSFORM _HEADERS PREPEND "include/fwk/")
 
-	string(REGEX REPLACE "_.*" "" GROUP_NAME ${MODULE_NAME})
+	string(REGEX REPLACE "^fwk_([^_]*).*" "\\1" GROUP_NAME ${MODULE_NAME})
 	source_group("${GROUP_NAME}" FILES ${_SOURCES})
 	source_group("${GROUP_NAME}" FILES ${_HEADERS})
 	target_sources(${TARGET_NAME} PRIVATE ${_SOURCES})
@@ -152,403 +175,98 @@ endfunction()
 
 project(libfwk)
 
-set(HDR_base
-	algorithm.h
-	any.h
-	any_config.h
-	array.h
-	base_vector.h
-	bit_vector.h
-	dynamic.h
-	enum.h
-	enum_flags.h
-	enum_map.h
-	format.h
-	fwd_member.h
-	hash_map.h
-	hash_map_stats.h
-	hash_map_storage.h
-	hash_set.h
-	heap.h
-	index_range.h
-	light_tuple.h
-	list_node.h
-	logger.h
-	maybe.h
-	maybe_ref.h
-	meta_base.h
-	meta/iterator.h
-	meta/operator.h
-	meta/range.h
-	parse.h
-	pod_vector.h
-	slab_allocator.h
-	span.h
-	sparse_span.h
-	sparse_vector.h
-	static_vector.h
-	str.h
-	tag_id.h
-	type_info.h
-	type_info_gen.h
-	variant.h
-	vector.h
-	vector_map.h
-)
+add_headers_and_sources(fwk_base ./
+	any any_config base_vector bit_vector enum format hash_map_stats logger parse slab_allocator str
+	type_info)
+add_headers(fwk_base ./
+	algorithm array dynamic enum_flags enum_map fwd_member hash_map hash_map_storage hash_set heap
+	index_range light_tuple list_node maybe maybe_ref meta_base meta/iterator meta/operator
+	meta/range pod_vector span sparse_span sparse_vector static_vector tag_id type_info_gen variant
+	vector vector_map)
 
-set(SRC_base
-	any.cpp
-	any_config.cpp
-	base_vector.cpp
-	bit_vector.cpp
-	enum.cpp
-	format.cpp
-	hash_map_stats.cpp
-	logger.cpp
-	parse.cpp
-	slab_allocator.cpp
-	str.cpp
-	type_info.cpp
-)
+add_headers_and_sources(fwk_sys io/
+	file_stream file_system zstd_stream memory_stream package_file stream url_fetch xml)
+add_headers_and_sources(fwk_sys sys/
+	assert assert_impl backtrace error exception expected input memory on_fail thread)
+add_headers_and_sources(fwk_sys ./ sys_base)
+add_headers(fwk_sys sys/ platform)
 
-set(HDR_sys
-	io/file_stream.h
-	io/file_system.h
-	io/zstd_stream.h
-	io/memory_stream.h
-	io/package_file.h
-	io/stream.h
-	io/url_fetch.h
-	io/xml.h
-	sys/assert.h
-	sys/assert_impl.h
-	sys/backtrace.h
-	sys/error.h
-	sys/exception.h
-	sys/expected.h
-	sys/input.h
-	sys/memory.h
-	sys/on_fail.h
-	sys/platform.h
-	sys/thread.h
-	sys_base.h
-)
+add_headers_and_sources(fwk_math math/
+	affine_trans box cylinder frustum gcd line matrix3 matrix4 obox plane projection qint quat
+	random rational rational_angle ray rotation segment tetrahedron triangle)
+add_headers(fwk_math math/
+	axis_angle box_iter constants direction dual hash interpolation interval isect_param sat_test)
+add_headers(fwk_math ./ math_base)
+add_sources(fwk_math math/ base matrix4_transform)
 
-set(SRC_sys
-	io/file_stream.cpp
-	io/file_system.cpp
-	io/zstd_stream.cpp
-	io/memory_stream.cpp
-	io/package_file.cpp
-	io/stream.cpp
-	io/url_fetch.cpp
-	io/xml.cpp
-	sys/assert.cpp
-	sys/assert_impl.cpp
-	sys/backtrace.cpp
-	sys/error.cpp
-	sys/exception.cpp
-	sys/expected.cpp
-	sys/input.cpp
-	sys/memory.cpp
-	sys/on_fail.cpp
-	sys/thread.cpp
-	sys_base.cpp
-)
-
-set(HDR_math
-	math/affine_trans.h
-	math/axis_angle.h
-	math/box.h
-	math/box_iter.h
-	math/constants.h
-	math/cylinder.h
-	math/direction.h
-	math/dual.h
-	math/frustum.h
-	math/gcd.h
-	math/hash.h
-	math/interpolation.h
-	math/interval.h
-	math/isect_param.h
-	math/line.h
-	math/matrix3.h
-	math/matrix4.h
-	math/obox.h
-	math/plane.h
-	math/projection.h
-	math/qint.h
-	math/quat.h
-	math/random.h
-	math/rational.h
-	math/rational_angle.h
-	math/ray.h
-	math/rotation.h
-	math/sat_test.h
-	math/segment.h
-	math/tetrahedron.h
-	math/triangle.h
-	math_base.h
-)
-
-set(SRC_math
-	math/affine_trans.cpp
-	math/base.cpp
-	math/box.cpp
-	math/cylinder.cpp
-	math/frustum.cpp
-	math/gcd.cpp
-	math/line.cpp
-	math/matrix3.cpp
-	math/matrix4.cpp
-	math/matrix4_transform.cpp
-	math/obox.cpp
-	math/plane.cpp
-	math/projection.cpp
-	math/qint.cpp
-	math/quat.cpp
-	math/random.cpp
-	math/rational.cpp
-	math/rational_angle.cpp
-	math/ray.cpp
-	math/rotation.cpp
-	math/segment.cpp
-	math/tetrahedron.cpp
-	math/triangle.cpp
-)
-
-set(HDR_gfx
-	gfx/animated_model.h
-	gfx/camera_control.h
-	gfx/camera_variant.h
-	gfx/camera.h
-	gfx/canvas_2d.h
-	gfx/canvas_3d.h
-	gfx/color.h
-	gfx/colored_quad.h
-	gfx/colored_triangle.h
-	gfx/converter.h
-	gfx/converter.h
-	gfx/drawing.h
-	gfx/dynamic_mesh.h
-	gfx/font_factory.h
-	gfx/font_finder.h
-	gfx/font.h
-	gfx/fpp_camera.h
-	gfx/image_view.h
-	gfx/image.h
-	gfx/investigate.h
-	gfx/investigator2.h
-	gfx/investigator3.h
-	gfx/matrix_stack.h
-	gfx/mesh_buffers.h
-	gfx/mesh_indices.h
-	gfx/mesh.h
-	gfx/model_anim.h
-	gfx/model_node.h
-	gfx/model.h
-	gfx/orbiting_camera.h
-	gfx/ortho_camera.h
-	gfx/plane_camera.h
-	gfx/pose.h
-	gfx/shader_compiler.h
-	gfx/shader_debug.h
-	gfx/shader_defs.h
-	gfx/shader_reflection.h
-)
-
-set(SRC_gfx
-	gfx/camera.cpp
-	gfx/camera_control.cpp
-	gfx/canvas_2d.cpp
-	gfx/canvas_3d.cpp
-	gfx/color.cpp
-	gfx/colored_quad.cpp
-	gfx/colored_triangle.cpp
-	gfx/drawing.cpp
-	gfx/dynamic_mesh.cpp
-	gfx/fpp_camera.cpp
-	gfx/image.cpp
-	gfx/image_ktx2.cpp
-	gfx/image_tga.cpp
-	gfx/investigate.cpp
-	gfx/investigator2.cpp
-	gfx/investigator3.cpp
-	gfx/matrix_stack.cpp
-	gfx/orbiting_camera.cpp
-	gfx/ortho_camera.cpp
-	gfx/plane_camera.cpp
-	gfx/shader_compiler.cpp
-	gfx/shader_debug.cpp
-	gfx/shader_defs.cpp
-	gfx/shader_reflection.cpp
-)
-
+add_headers_and_sources(fwk_gfx gfx/
+	camera camera_control canvas_2d canvas_3d color colored_quad colored_triangle drawing
+	dynamic_mesh fpp_camera image investigate investigator2 investigator3 matrix_stack
+	orbiting_camera ortho_camera plane_camera shader_compiler shader_debug shader_defs
+	shader_reflection)
+add_headers(fwk_gfx gfx/ camera_variant image_view)
+add_sources(fwk_gfx gfx/ image_ktx2 image_tga)
 if(FWK_EXR)
-	list(APPEND SRC_gfx gfx/image_exr.cpp)
+	add_sources(fwk_gfx gfx/ image_exr)
 endif()
 
-set(SRC_gfx_font
-	gfx/font.cpp
-	gfx/font_factory.cpp
-	gfx/font_finder.cpp
-)
+add_headers_and_sources(fwk_gfx_font gfx/ font font_factory font_finder)
+add_headers_and_sources(fwk_gfx_mesh gfx/
+	animated_model converter mesh mesh_buffers mesh_indices model model_anim model_node pose)
+add_sources(fwk_gfx_mesh gfx/ mesh_constructor)
+add_sources(fwk_gfx_stbi gfx/ image_stbi image_stbir)
 
-set(SRC_gfx_mesh
-	gfx/animated_model.cpp
-	gfx/converter.cpp
-	gfx/mesh.cpp
-	gfx/mesh_buffers.cpp
-	gfx/mesh_constructor.cpp
-	gfx/mesh_indices.cpp
-	gfx/model.cpp
-	gfx/model_anim.cpp
-	gfx/model_node.cpp
-	gfx/pose.cpp
-)
+add_headers_and_sources(fwk_vulkan vulkan/
+	vulkan_internal # It has to be first for unity builds: it includes volk.c
+	vulkan_buffer vulkan_command_queue vulkan_descriptor_manager vulkan_device vulkan_framebuffer
+	vulkan_image vulkan_instance vulkan_memory_manager vulkan_pipeline vulkan_ray_tracing
+	vulkan_render_pass vulkan_shader vulkan_storage vulkan_swap_chain vulkan_window)
+add_headers_and_sources(fwk_vulkan ./ vulkan_base)
+add_headers(fwk_vulkan vulkan/ vulkan_buffer_span vulkan_type_list)
 
-set(SRC_gfx_stbi
-	gfx/image_stbi.cpp
-	gfx/image_stbir.cpp
-)
+add_headers_and_sources(fwk_audio audio/ al_device ogg_stream sound)
+add_headers(fwk_audio ./ audio_base)
 
-set(HDR_vulkan
-	vulkan/vulkan_buffer.h
-	vulkan/vulkan_buffer_span.h
-	vulkan/vulkan_command_queue.h
-	vulkan/vulkan_descriptor_manager.h
-	vulkan/vulkan_device.h
-	vulkan/vulkan_framebuffer.h
-	vulkan/vulkan_image.h
-	vulkan/vulkan_instance.h
-	vulkan/vulkan_internal.h
-	vulkan/vulkan_memory_manager.h
-	vulkan/vulkan_pipeline.h
-	vulkan/vulkan_ray_tracing.h
-	vulkan/vulkan_render_pass.h
-	vulkan/vulkan_shader.h
-	vulkan/vulkan_storage.h
-	vulkan/vulkan_swap_chain.h
-	vulkan/vulkan_type_list.h
-	vulkan/vulkan_window.h
-	vulkan_base.h
-)
+# Note: perf/analyzer.cpp is in gui module
+add_headers_and_sources(fwk_perf perf/ exec_tree manager thread_context)
+add_headers(fwk_perf perf/ analyzer)
+add_headers(fwk_perf ./ perf_base)
+add_sources(fwk_perf perf/ perf_base)
 
-set(SRC_vulkan
-	# It has to be first for unity builds: it includes volk.c
-	vulkan/vulkan_internal.cpp
+add_headers_and_sources(fwk_geom geom/ contour procgen regular_grid segment_grid)
+add_headers(fwk_geom geom/ contour_funcs)
+add_sources(fwk_geom ./ geom_base)
+add_headers_and_sources(fwk_geom_graph geom/ element_ref geom_graph graph)
+add_headers_and_sources(fwk_geom_voronoi geom/ delaunay voronoi wide_int)
+add_sources(fwk_geom_voronoi geom/ voronoi_constructor)
 
-	vulkan/vulkan_buffer.cpp
-	vulkan/vulkan_command_queue.cpp
-	vulkan/vulkan_descriptor_manager.cpp
-	vulkan/vulkan_device.cpp
-	vulkan/vulkan_framebuffer.cpp
-	vulkan/vulkan_image.cpp
-	vulkan/vulkan_instance.cpp
-	vulkan/vulkan_memory_manager.cpp
-	vulkan/vulkan_pipeline.cpp
-	vulkan/vulkan_ray_tracing.cpp
-	vulkan/vulkan_render_pass.cpp
-	vulkan/vulkan_shader.cpp
-	vulkan/vulkan_storage.cpp
-	vulkan/vulkan_swap_chain.cpp
-	vulkan/vulkan_window.cpp
-	vulkan_base.cpp
-)
+add_sources(fwk_gui_imgui1 ../extern/imgui/ imgui)
+add_sources(fwk_gui_imgui2 ../extern/imgui/ imgui_draw misc/freetype/imgui_freetype)
+add_sources(fwk_gui_imgui3 ../extern/imgui/ imgui_widgets imgui_tables)
+add_sources(fwk_gui_imgui_demo ../extern/imgui/ imgui_demo)
+add_sources(fwk_gui gui/ gui popups widgets)
+add_sources(fwk_gui perf/ analyzer)
 
-set(HDR_audio
-	audio/al_device.h
-	audio/ogg_stream.h
-	audio/sound.h
-	audio_base.h
-)
-
-set(SRC_audio
-	audio/al_device.cpp
-	audio/ogg_stream.cpp
-	audio/sound.cpp
-)
-
-set(HDR_perf
-	perf/analyzer.h
-	perf/exec_tree.h
-	perf/manager.h
-	perf/thread_context.h
-	perf_base.h
-)
-
-set(SRC_perf
-	perf/exec_tree.cpp
-	perf/manager.cpp
-	perf/perf_base.cpp
-	perf/thread_context.cpp
-)
-
-set(HDR_geom
-	geom/contour.h
-	geom/contour_funcs.h
-	geom/delaunay.h
-	geom/element_ref.h
-	geom/geom_graph.h
-	geom/graph.h
-	geom/procgen.h
-	geom/regular_grid.h
-	geom/segment_grid.h
-	geom/voronoi.h
-	geom/wide_int.h
-)
-
-set(SRC_geom
-	geom/contour.cpp
-	geom/procgen.cpp
-	geom/regular_grid.cpp
-	geom/segment_grid.cpp
-	geom_base.cpp
-)
-set(SRC_geom_graph
-	geom/element_ref.cpp
-	geom/geom_graph.cpp
-	geom/graph.cpp
-)
-set(SRC_geom_voronoi
-	geom/delaunay.cpp
-	geom/voronoi.cpp
-	geom/voronoi_constructor.cpp
-	geom/wide_int.cpp
-)
-
-set(SRC_gui_imgui1 ../extern/imgui/imgui.cpp)
-set(SRC_gui_imgui2 ../extern/imgui/imgui_draw.cpp ../extern/imgui/misc/freetype/imgui_freetype.cpp)
-set(SRC_gui_imgui3 ../extern/imgui/imgui_widgets.cpp ../extern/imgui/imgui_tables.cpp)
-set(SRC_gui_imgui_demo ../extern/imgui/imgui_demo.cpp)
-set(SRC_gui
-	gui/gui.cpp
-	gui/popups.cpp
-	gui/widgets.cpp
-	perf/analyzer.cpp
-)
-
-set(MODULES base sys math gfx gfx_font gfx_mesh vulkan gfx_stbi audio perf)
+set(FWK_MODULES fwk_base fwk_sys fwk_math fwk_gfx fwk_gfx_font fwk_gfx_mesh fwk_vulkan fwk_gfx_stbi
+	fwk_audio fwk_perf)
 
 if(FWK_GEOM)
-	list(APPEND MODULES geom geom_graph geom_voronoi)
+	list(APPEND FWK_MODULES fwk_geom fwk_geom_graph fwk_geom_voronoi)
 endif()
 
 if(FWK_IMGUI)
-	list(APPEND MODULES gui_imgui1 gui_imgui2 gui_imgui3 gui)
+	list(APPEND FWK_MODULES fwk_gui_imgui1 fwk_gui_imgui2 fwk_gui_imgui3 fwk_gui)
 	set_source_files_properties(src/../extern/imgui/imgui_draw.cpp
 								PROPERTIES COMPILE_DEFINITIONS IMGUI_ENABLE_FREETYPE)
 	if(FWK_IMGUI_DEMO)
-		list(APPEND MODULES gui_imgui_demo)
+		list(APPEND FWK_MODULES fwk_gui_imgui_demo)
 	endif()
 endif()
 
 add_library(libfwk STATIC)
-
-foreach(MODULE ${MODULES})
+foreach(MODULE ${FWK_MODULES})
 	fwk_add_module(libfwk ${MODULE})
 endforeach()
-
 
 if(FWK_BUILD_TESTS)
 	if(FWK_GEOM)
